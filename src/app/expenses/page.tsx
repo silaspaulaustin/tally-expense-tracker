@@ -6,6 +6,7 @@ import EmptyState from "@/components/EmptyState";
 import ExpenseRow from "@/components/ExpenseRow";
 import { DownloadIcon, SearchIcon } from "@/components/icons";
 import Skeleton from "@/components/Skeleton";
+import ShareDialog from "@/components/ShareDialog";
 import { sum } from "@/lib/analytics";
 import { CATEGORIES, type Category } from "@/lib/types";
 import { SORTERS, downloadCSV, formatCurrency, todayISO, toCSV, type SortKey } from "@/lib/utils";
@@ -21,6 +22,7 @@ export default function ExpensesPage() {
   const [to, setTo] = useState("");
   const [sort, setSort] = useState<SortKey>("newest");
   const [visible, setVisible] = useState(PAGE_SIZE);
+const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => setVisible(PAGE_SIZE), [query, category, from, to, sort]);
 
@@ -169,6 +171,7 @@ export default function ExpensesPage() {
             <DownloadIcon className="h-4 w-4" />
             Export CSV
           </button>
+          <button className="btn btn-primary" onClick={() => setShareOpen(true)}>Share</button>
         </div>
       </div>
 
@@ -210,6 +213,8 @@ export default function ExpensesPage() {
           Delete all expenses
         </button>
       </div>
+      {shareOpen && <ShareDialog expenses={expenses} onClose={() => setShareOpen(false)} />}
     </div>
   );
 }
+       
