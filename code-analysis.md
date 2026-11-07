@@ -75,3 +75,23 @@ None of the three branches touch `package.json`. All use standard browser APIs: 
 3. **Take v3's cloud layer as a separate module.** Keep `cloud.ts` and the interface, but treat the shared page and dialog as a prototype until a real backend and server-side permissions exist. Break the 294-line shared page into smaller components, and reuse the main expense form.
 4. **Merge order:** v2 first (it is the base), then v3, resolving the conflict in `expenses/page.tsx` by keeping both the **Export** and **Share** buttons.
 5. **Before calling v3 done:** write down the limits above (identity by email, client-side checks, localStorage size, no sync back) as known limitations.
+
+## Outcome: what was actually merged
+
+The recommendations above were carried out on a new branch, `feature-data-export-combined`, and `main` now points at the same final commit (`c8fe1a1`).
+
+| Step | Result |
+|---|---|
+| Base | v2 merged first. It was a fast-forward, so no conflict was possible. |
+| v3 merge | One conflict, in `src/app/expenses/page.tsx`. Resolved by keeping both the **Export** and **Share** buttons. The old `exportCSV` function and its unused imports were removed at the same time. |
+| TSV formula guard | Fixed. Cells starting with `=`, `+`, `-` or `@` now get a leading apostrophe, as CSV already did. |
+| Overview shortcut | Added. The **Export Data** button calls v2's `buildExport(expenses, "csv")`, so the shared `toCSV` was not changed for it. |
+| Column order | Changed to Date, Category, Amount, Description for CSV and TSV. JSON uses named fields and is unaffected. |
+| v1 | Not merged. Its idea (a one-click export on Overview) lives on through the shortcut above. |
+
+## Still open
+
+- **Column order lives in two places** (`toCSV` in `utils.ts` and `toTSV` in `export.ts`). A future change must be made in both, or the two converters should share one column list.
+- **v3 limitations remain as documented above:** identity by typed email, permission checks in the browser, `localStorage` size limit, no sync of shared edits back to the owner's own expenses, and share links that only work in the browser that created them.
+- **The 294-line shared page** has not been split into smaller components, and its edit form still duplicates the main expense form.
+- **Housekeeping:** the `feature-data-export-v3` branch ends with a commit labelled `WIP`. It is harmless, but it is not a descriptive history entry.
