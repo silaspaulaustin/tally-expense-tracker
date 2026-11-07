@@ -4,17 +4,18 @@ import { useEffect, useMemo, useState } from "react";
 import { useExpenses } from "@/components/ExpensesContext";
 import EmptyState from "@/components/EmptyState";
 import ExpenseRow from "@/components/ExpenseRow";
+import ExportDialog from "@/components/ExportDialog";
+import ShareDialog from "@/components/ShareDialog";
 import { DownloadIcon, SearchIcon } from "@/components/icons";
 import Skeleton from "@/components/Skeleton";
-import ExportDialog from "@/components/ExportDialog";
 import { sum } from "@/lib/analytics";
 import { CATEGORIES, type Category } from "@/lib/types";
-import { SORTERS, downloadCSV, formatCurrency, todayISO, toCSV, type SortKey } from "@/lib/utils";
+import { SORTERS, formatCurrency, type SortKey } from "@/lib/utils";
 
 const PAGE_SIZE = 50;
 
 export default function ExpensesPage() {
-  const { expenses, status, openForm, removeExpense, loadSample, clearAll, notify } = useExpenses();
+  const { expenses, status, openForm, removeExpense, loadSample, clearAll } = useExpenses();
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | "All">("All");
@@ -23,6 +24,8 @@ export default function ExpensesPage() {
   const [sort, setSort] = useState<SortKey>("newest");
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [exportOpen, setExportOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+
   useEffect(() => setVisible(PAGE_SIZE), [query, category, from, to, sort]);
 
   const filtered = useMemo(() => {
@@ -49,15 +52,6 @@ export default function ExpensesPage() {
     setCategory("All");
     setFrom("");
     setTo("");
-  };
-
-  const exportCSV = () => {
-    try {
-      downloadCSV(`tally-expenses-${todayISO()}.csv`, toCSV(filtered));
-      notify(`Exported ${filtered.length} expense${filtered.length === 1 ? "" : "s"}`);
-    } catch {
-      notify("Couldn't create the CSV file. Try again.", "error");
-    }
   };
 
   if (status === "loading") {
@@ -166,10 +160,11 @@ export default function ExpensesPage() {
           {filtersActive && (
             <button className="btn btn-ghost" onClick={clearFilters}>Clear filters</button>
           )}
-        <button className="btn btn-ghost" onClick={() => setExportOpen(true)}>
-          <DownloadIcon className="h-4 w-4" />
-          Export
-        </button>
+          <button className="btn btn-ghost" onClick={() => setExportOpen(true)}>
+            <DownloadIcon className="h-4 w-4" />
+            Export
+          </button>
+          <button className="btn btn-primary" onClick={() => setShareOpen(true)}>Share</button>
         </div>
       </div>
 
@@ -211,7 +206,9 @@ export default function ExpensesPage() {
           Delete all expenses
         </button>
       </div>
+
       {exportOpen && <ExportDialog expenses={expenses} onClose={() => setExportOpen(false)} />}
+      {shareOpen && <ShareDialog expenses={expenses} onClose={() => setShareOpen(false)} />}
     </div>
   );
 }
