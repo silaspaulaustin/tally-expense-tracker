@@ -46,7 +46,10 @@ export function filterForExport(expenses: Expense[], o: ExportOptions): Expense[
 }
 
 function toTSV(expenses: Expense[]): string {
-  const clean = (s: string) => s.replace(/[\t\r\n]+/g, " ");
+    const clean = (s: string) => {
+    const flat = s.replace(/[\t\r\n]+/g, " ");
+    return /^[=+\-@]/.test(flat) ? `'${flat}` : flat;
+  };
   const rows = expenses.map((e) =>
     [e.date, e.category, clean(e.description), (e.cents / 100).toFixed(2)].join("\t")
   );
