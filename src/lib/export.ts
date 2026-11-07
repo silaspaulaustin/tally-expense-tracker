@@ -51,9 +51,9 @@ function toTSV(expenses: Expense[]): string {
     return /^[=+\-@]/.test(flat) ? `'${flat}` : flat;
   };
   const rows = expenses.map((e) =>
-    [e.date, e.category, clean(e.description), (e.cents / 100).toFixed(2)].join("\t")
+    [e.date, e.category, (e.cents / 100).toFixed(2), clean(e.description)].join("\t")
   );
-  return ["Date\tCategory\tDescription\tAmount", ...rows].join("\r\n");
+  return ["Date\tCategory\tAmount\tDescription", ...rows].join("\r\n");
 }
 
 function toJSON(expenses: Expense[]): string {

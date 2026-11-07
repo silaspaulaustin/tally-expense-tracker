@@ -107,9 +107,9 @@ function csvCell(value: string): string {
 
 export function toCSV(expenses: Expense[]): string {
   const rows = expenses.map((e) =>
-    [e.date, e.category, csvCell(e.description), (e.cents / 100).toFixed(2)].join(",")
+  [e.date, e.category, (e.cents / 100).toFixed(2), csvCell(e.description)].join(",")
   );
-  return ["Date,Category,Description,Amount", ...rows].join("\r\n");
+  return ["Date,Category,Amount,Description", ...rows].join("\r\n");
 }
 
 export function downloadCSV(filename: string, csv: string) {
