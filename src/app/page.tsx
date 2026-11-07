@@ -7,6 +7,8 @@ import { CategoryBars, MonthlyTrend, SegmentBar } from "@/components/Charts";
 import EmptyState from "@/components/EmptyState";
 import ExpenseRow from "@/components/ExpenseRow";
 import Skeleton from "@/components/Skeleton";
+import { DownloadIcon } from "@/components/icons";
+import { buildExport, downloadFile } from "@/lib/export";
 import { byCategory, inPeriod, monthlyTotals, sum, type Period } from "@/lib/analytics";
 import { SORTERS, addMonths, formatCurrency, monthKey, monthLabel, todayISO } from "@/lib/utils";
 
@@ -31,7 +33,7 @@ function DashboardSkeleton() {
 }
 
 export default function DashboardPage() {
-  const { expenses, status, openForm, loadSample } = useExpenses();
+  const { expenses, status, openForm, loadSample, notify } = useExpenses();
   const [period, setPeriod] = useState<Period>("month");
 
   const data = useMemo(() => {
@@ -83,10 +85,25 @@ export default function DashboardPage() {
   }
 
   const periodTotal = sum(inPeriod(expenses, period));
+    const exportData = () => {
+    try {
+      const { content, filename, mime } = buildExport([...expenses].sort(SORTERS.newest), "csv");
+      downloadFile(filename, content, mime);
+      notify(`Exported ${expenses.length} expense${expenses.length === 1 ? "" : "s"}`);
+    } catch {
+      notify("Couldn't create the CSV file. Try again.", "error");
+    }
+  };
 
   return (
     <div>
-      <h1 className="font-display text-3xl font-bold tracking-tight">Overview</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-3xl font-bold tracking-tight">Overview</h1>
+        <button className="btn btn-ghost" onClick={exportData}>
+          <DownloadIcon className="h-4 w-4" />
+          Export Data
+        </button>
+      </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         {/* This month */}
