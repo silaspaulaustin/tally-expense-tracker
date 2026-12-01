@@ -1,4 +1,4 @@
-import type { Expense, ExpenseDraft } from "./types";
+import type { Dated, Expense, ExpenseDraft, IncomeDraft } from "./types";
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const usdCompact = new Intl.NumberFormat("en-US", {
@@ -61,38 +61,67 @@ export function parseAmountToCents(input: string): number | null {
   return Math.round(parseFloat(cleaned) * 100);
 }
 
+/* Field validators: each returns an error message, or undefined when the value is fine. */
+
+export function validateAmount(amount: string): string | undefined {
+  if (!amount.trim()) return "Enter an amount.";
+  const cents = parseAmountToCents(amount);
+  if (cents === null) return "Use a number like 12.50.";
+  if (cents <= 0) return "Amount must be greater than $0.";
+  if (cents > 100_000_000) return "Amount is too large.";
+  return undefined;
+}
+
+export function validateDate(date: string): string | undefined {
+  if (!date) return "Pick a date.";
+  if (!isValidISO(date)) return "Enter a valid date.";
+  const year = Number(date.slice(0, 4));
+  if (year < 2000 || year > 2100) return "Choose a date between 2000 and 2100.";
+  return undefined;
+}
+
+export function validateText(value: string, emptyMessage: string, max = 80): string | undefined {
+  const text = value.trim();
+  if (!text) return emptyMessage;
+  if (text.length > max) return `Keep it under ${max} characters.`;
+  return undefined;
+}
+
+/** Drops undefined entries so `Object.keys(errors).length === 0` means "valid". */
+function compact<K extends string>(errors: Record<K, string | undefined>): Partial<Record<K, string>> {
+  const out: Partial<Record<K, string>> = {};
+  for (const key of Object.keys(errors) as K[]) {
+    if (errors[key]) out[key] = errors[key];
+  }
+  return out;
+}
+
 export type DraftErrors = Partial<Record<keyof ExpenseDraft, string>>;
 
 export function validateDraft(draft: ExpenseDraft): DraftErrors {
-  const errors: DraftErrors = {};
+  return compact({
+    amount: validateAmount(draft.amount),
+    date: validateDate(draft.date),
+    category: undefined,
+    description: validateText(draft.description, "Add a short description."),
+  });
+}
 
-  if (!draft.amount.trim()) errors.amount = "Enter an amount.";
-  else {
-    const cents = parseAmountToCents(draft.amount);
-    if (cents === null) errors.amount = "Use a number like 12.50.";
-    else if (cents <= 0) errors.amount = "Amount must be greater than $0.";
-    else if (cents > 100_000_000) errors.amount = "Amount is too large.";
-  }
+export type IncomeDraftErrors = Partial<Record<keyof IncomeDraft, string>>;
 
-  if (!draft.date) errors.date = "Pick a date.";
-  else if (!isValidISO(draft.date)) errors.date = "Enter a valid date.";
-  else {
-    const year = Number(draft.date.slice(0, 4));
-    if (year < 2000 || year > 2100) errors.date = "Choose a date between 2000 and 2100.";
-  }
-
-  const desc = draft.description.trim();
-  if (!desc) errors.description = "Add a short description.";
-  else if (desc.length > 80) errors.description = "Keep it under 80 characters.";
-
-  return errors;
+export function validateIncomeDraft(draft: IncomeDraft): IncomeDraftErrors {
+  return compact({
+    amount: validateAmount(draft.amount),
+    date: validateDate(draft.date),
+    source: validateText(draft.source, "Say where the money came from."),
+  });
 }
 
 /* ---------- sorting & export ---------- */
 
 export type SortKey = "newest" | "oldest" | "highest" | "lowest";
 
-export const SORTERS: Record<SortKey, (a: Expense, b: Expense) => number> = {
+export const SORTERS: Record<SortKey, (a: Dated, b: Dated) => number> = {
   newest: (a, b) => b.date.localeCompare(a.date),
   oldest: (a, b) => a.date.localeCompare(b.date),
   highest: (a, b) => b.cents - a.cents,

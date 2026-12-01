@@ -3,14 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useExpenses } from "./ExpensesContext";
+import AccountMenu from "./AccountMenu";
 import { PlusIcon } from "./icons";
 
 const LINKS = [
   { href: "/", label: "Overview" },
   { href: "/expenses", label: "Expenses" },
+  { href: "/income", label: "Income" },
+  { href: "/budgets", label: "Budgets" },
 ];
 
-export default function Nav() {
+export default function Nav({ email }: { email: string }) {
   const pathname = usePathname();
   const { openForm } = useExpenses();
 
@@ -20,7 +23,7 @@ export default function Nav() {
         <Link href="/" className="font-display text-xl font-bold tracking-tight">
           Tally
         </Link>
-        <nav aria-label="Main" className="flex gap-1">
+        <nav aria-label="Main" className="-mx-1 flex min-w-0 gap-1 overflow-x-auto px-1">
           {LINKS.map((l) => {
             const active = pathname === l.href;
             return (
@@ -28,7 +31,7 @@ export default function Nav() {
                 key={l.href}
                 href={l.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                className={`shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   active ? "bg-brand-soft text-brand" : "text-muted hover:text-ink"
                 }`}
               >
@@ -37,11 +40,14 @@ export default function Nav() {
             );
           })}
         </nav>
-        <button className="btn btn-primary ml-auto" onClick={() => openForm()}>
-          <PlusIcon className="h-4 w-4" />
-          <span className="hidden sm:inline">Add expense</span>
-          <span className="sm:hidden">Add</span>
-        </button>
+        <div className="ml-auto flex shrink-0 items-center gap-3">
+          <button className="btn btn-primary" onClick={() => openForm()}>
+            <PlusIcon className="h-4 w-4" />
+            <span className="hidden sm:inline">Add expense</span>
+            <span className="sr-only sm:hidden">Add expense</span>
+          </button>
+          <AccountMenu email={email} />
+        </div>
       </div>
     </header>
   );

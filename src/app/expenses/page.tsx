@@ -15,7 +15,7 @@ import { SORTERS, formatCurrency, type SortKey } from "@/lib/utils";
 const PAGE_SIZE = 50;
 
 export default function ExpensesPage() {
-  const { expenses, status, openForm, removeExpense, loadSample, clearAll } = useExpenses();
+  const { expenses, status, openForm, removeExpense, loadSample, clearAll, busy } = useExpenses();
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | "All">("All");
@@ -71,7 +71,9 @@ export default function ExpensesPage() {
         body="Add an expense to start tracking, or load sample data to try filtering and exporting."
       >
         <button className="btn btn-primary" onClick={() => openForm()}>Add expense</button>
-        <button className="btn btn-ghost" onClick={loadSample}>Load sample data</button>
+        <button className="btn btn-ghost" onClick={loadSample} disabled={busy}>
+          {busy ? "Loading sample data..." : "Load sample data"}
+        </button>
       </EmptyState>
     );
   }
@@ -198,12 +200,13 @@ export default function ExpensesPage() {
 
       <div className="mt-8 text-center">
         <button
-          className="text-sm text-muted underline underline-offset-2 hover:text-danger"
+          className="text-sm text-muted underline underline-offset-2 hover:text-danger disabled:opacity-50"
+          disabled={busy}
           onClick={() => {
-            if (window.confirm("Delete all expenses? This can't be undone.")) clearAll();
+            if (window.confirm("Delete all expenses from your account? This can't be undone.")) void clearAll();
           }}
         >
-          Delete all expenses
+          {busy ? "Deleting..." : "Delete all expenses"}
         </button>
       </div>
 

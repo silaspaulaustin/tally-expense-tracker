@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useExpenses } from "./ExpensesContext";
+import { useToast } from "./ToastProvider";
 import { XIcon } from "./icons";
 import { sum } from "@/lib/analytics";
 import {
@@ -28,7 +28,7 @@ export default function ExportDialog({
   expenses: Expense[];
   onClose: () => void;
 }) {
-  const { notify } = useExpenses();
+  const { notify } = useToast();
   const [opts, setOpts] = useState<ExportOptions>({
     format: "csv",
     from: "",

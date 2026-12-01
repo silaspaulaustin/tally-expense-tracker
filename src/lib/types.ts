@@ -18,11 +18,15 @@ export const CATEGORY_COLORS: Record<Category, string> = {
   Other: "#7C8A86",
 };
 
-/** Amounts are stored as integer cents to avoid floating-point drift. */
-export interface Expense {
-  id: string;
+/** Anything with a date and an amount. Analytics and sorting work on this shape. */
+export interface Dated {
   date: string; // YYYY-MM-DD (local date)
   cents: number;
+}
+
+/** Amounts are stored as integer cents to avoid floating-point drift. */
+export interface Expense extends Dated {
+  id: string;
   category: Category;
   description: string;
 }
@@ -36,6 +40,29 @@ export interface ExpenseDraft {
   category: Category;
   description: string;
 }
+
+export interface Income extends Dated {
+  id: string;
+  source: string;
+}
+
+export type IncomeInput = Omit<Income, "id">;
+
+export interface IncomeDraft {
+  date: string;
+  amount: string;
+  source: string;
+}
+
+/** A spending limit for one month. category = null is the overall monthly budget. */
+export interface Budget {
+  id: string;
+  month: string; // YYYY-MM
+  category: Category | null;
+  cents: number;
+}
+
+export type BudgetInput = Omit<Budget, "id">;
 
 export function isExpense(x: unknown): x is Expense {
   if (typeof x !== "object" || x === null) return false;

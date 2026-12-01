@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { useExpenses } from "./ExpensesContext";
+import { useToast } from "./ToastProvider";
 import { XIcon } from "./icons";
 import { cloud, CloudError, type Role, type SharedCollection } from "@/lib/cloud";
 import type { Expense } from "@/lib/types";
@@ -22,7 +22,7 @@ function ShareCard({
   busy: boolean;
   run: Run;
 }) {
-  const { notify } = useExpenses();
+  const { notify } = useToast();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("viewer");
   const link = `${window.location.origin}/shared/${share.id}`;
@@ -148,7 +148,7 @@ export default function ShareDialog({
   expenses: Expense[];
   onClose: () => void;
 }) {
-  const { notify } = useExpenses();
+  const { notify } = useToast();
   const [shares, setShares] = useState<SharedCollection[] | null>(null);
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
