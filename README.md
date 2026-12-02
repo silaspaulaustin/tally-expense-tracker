@@ -2,7 +2,7 @@
 
 A full-stack expense tracker built with Next.js 14, TypeScript, Tailwind CSS and Supabase (PostgreSQL + Auth). Sign up, record expenses and income, set monthly budgets, and see where your money goes. Every user can only ever see their own records.
 
-**Live demo:** _add your link here after deploying_
+**Live demo:** https://tally-expense-tracker-sepia.vercel.app
 
 ## Features
 
