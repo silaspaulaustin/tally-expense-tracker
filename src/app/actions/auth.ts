@@ -54,7 +54,10 @@ export async function signUp(_prev: AuthFormState, form: FormData): Promise<Auth
         data: { display_name: displayName },
       },
     });
-    if (error) return { error: authErrorMessage(error, "Couldn't create your account. Try again.") };
+    if (error) {
+      console.error("[auth] sign-up failed:", error.code, error.status, error.message);
+      return { error: authErrorMessage(error, "Couldn't create your account. Try again.") };
+    }
     // With email confirmation off, Supabase signs the user in straight away.
     if (data.session) return { redirectTo: "/" };
     return {
