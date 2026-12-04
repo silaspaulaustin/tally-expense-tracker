@@ -14,6 +14,7 @@ const MESSAGES: Record<string, string> = {
   over_email_send_rate_limit: "Too many emails sent. Wait a minute and try again.",
   over_request_rate_limit: "Too many attempts. Wait a minute and try again.",
   signup_disabled: "New sign-ups are turned off for this app.",
+  captcha_failed: "We couldn't confirm you're human. Complete the check below and try again.",
   email_address_not_authorized:
     "We couldn't send a confirmation email to that address. The app's email service isn't set up for public sign-ups yet.",
   session_not_found: "Your session has ended. Request a new link.",

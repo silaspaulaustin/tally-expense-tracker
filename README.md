@@ -59,7 +59,7 @@ You need **Node.js 18.17 or newer** and a free **Supabase** account.
    - the six categories
    - the profile trigger
    - all Row Level Security policies
-3. Click **New query** again. Paste in [`supabase/migrations/0002_grants.sql`](supabase/migrations/0002_grants.sql) and click **Run**. This lets signed-in users use the tables; RLS still limits each user to their own rows.
+3. Click **New query** again. Paste in [`supabase/migrations/0002_grants.sql`](supabase/migrations/0002_grants.sql) and click **Run**. This lets signed-in users use the tables; RLS still limits each user to their own rows. Then run [`supabase/migrations/0003_lock_down_functions.sql`](supabase/migrations/0003_lock_down_functions.sql) the same way, so the API can't call internal functions directly.
 4. Open **Authentication → URL Configuration**:
    - **Site URL:** `http://localhost:3000`
    - **Redirect URLs:** add `http://localhost:3000/auth/callback` and `http://localhost:3000/auth/confirm`
@@ -104,6 +104,15 @@ For a production build, run `npm run build` and then `npm start`.
    - Set **Site URL** to your Vercel URL.
    - Add `https://<your-app>.vercel.app/auth/callback` and `https://<your-app>.vercel.app/auth/confirm` to **Redirect URLs**.
 6. Sign up on the live site and check that the confirmation and password-reset emails work.
+
+### Optional: bot protection with Cloudflare Turnstile
+
+The sign-in, sign-up and forgot-password forms can show a Cloudflare Turnstile "I'm human" check. Supabase then verifies it before it creates an account, signs someone in or sends a reset email. Turn it on in this order, otherwise nobody can sign in:
+
+1. In the Cloudflare dashboard, open **Turnstile → Add widget**. Add the hostnames `localhost` and your Vercel domain, choose **Managed**, and create it. You get a **site key** and a **secret key**.
+2. Add `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (the site key) to `.env.local` and to Vercel's environment variables, then redeploy.
+3. Check that the widget appears on the live sign-in page.
+4. In Supabase, open **Authentication → Attack Protection** and turn on **Enable CAPTCHA protection**. Choose **Turnstile**, paste the **secret key**, and save.
 
 ### Optional: email links that work in any browser
 

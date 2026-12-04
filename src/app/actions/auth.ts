@@ -1,6 +1,7 @@
 "use server";
 
 import type { AuthFormState } from "@/lib/auth/form-state";
+import { captchaTokenFrom } from "@/lib/auth/captcha-token";
 import { authErrorMessage } from "@/lib/auth/messages";
 import { safeNext } from "@/lib/auth/routes";
 import { getSiteUrl, MissingEnvError } from "@/lib/supabase/env";
@@ -29,7 +30,10 @@ export async function signIn(_prev: AuthFormState, form: FormData): Promise<Auth
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
 
   return guarded(async () => {
-    const { error } = await createServerSupabase().auth.signInWithPassword(parsed.data);
+    const { error } = await createServerSupabase().auth.signInWithPassword({
+      ...parsed.data,
+      options: { captchaToken: captchaTokenFrom(form) },
+    });
     if (error) return { error: authErrorMessage(error, "Couldn't sign you in. Try again.") };
     return { redirectTo: safeNext(form.get("next")) };
   });
@@ -52,6 +56,7 @@ export async function signUp(_prev: AuthFormState, form: FormData): Promise<Auth
       options: {
         emailRedirectTo: `${getSiteUrl()}/auth/callback?next=/`,
         data: { display_name: displayName },
+        captchaToken: captchaTokenFrom(form),
       },
     });
     if (error) {
@@ -73,9 +78,13 @@ export async function requestPasswordReset(_prev: AuthFormState, form: FormData)
   return guarded(async () => {
     const { error } = await createServerSupabase().auth.resetPasswordForEmail(parsed.data, {
       redirectTo: `${getSiteUrl()}/auth/callback?next=/reset-password`,
+      captchaToken: captchaTokenFrom(form),
     });
     // Same answer whether or not the account exists, so emails can't be probed.
-    if (error && error.status === 429) return { error: authErrorMessage(error, "") };
+    // Only rate limits and a failed human check are reported, since they say nothing about the account.
+    if (error && (error.status === 429 || error.code === "captcha_failed")) {
+      return { error: authErrorMessage(error, "") };
+    }
     if (error) console.error("[auth] reset", error.code, error.message);
     return { message: "If an account exists for that email, we've sent a link to reset the password." };
   });

@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { signIn } from "@/app/actions/auth";
 import AuthCard from "@/components/auth/AuthCard";
+import CaptchaField from "@/components/auth/CaptchaField";
+import { captchaEnabled } from "@/lib/auth/captcha-config";
 import FormMessages from "@/components/auth/FormMessages";
 import TextField from "@/components/auth/TextField";
 import { useFormAction } from "@/hooks/useFormAction";
 
 export default function LoginForm({ next, notice }: { next: string; notice?: string }) {
   const { state, pending, onSubmit } = useFormAction(signIn);
+  const [human, setHuman] = useState(!captchaEnabled);
   const shownState = state.error || state.message || !notice ? state : { error: notice };
 
   return (
@@ -45,8 +49,9 @@ export default function LoginForm({ next, notice }: { next: string; notice?: str
             Forgot password?
           </Link>
         </div>
+        <CaptchaField onVerifiedChange={setHuman} resetSignal={state} />
         <FormMessages state={shownState} />
-        <button type="submit" disabled={pending} className="btn btn-primary w-full">
+        <button type="submit" disabled={pending || !human} className="btn btn-primary w-full">
           {pending ? "Signing in..." : "Sign in"}
         </button>
       </form>
